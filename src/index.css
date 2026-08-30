@@ -1,0 +1,219 @@
+/* ============================================================
+   Theme tokens - light is the default :root palette; dark just
+   overrides the same custom properties under [data-theme="dark"].
+   App.css / Home.css read these instead of hardcoding hex values
+   for anything that needs to change between the two themes.
+   ============================================================ */
+:root {
+    color-scheme: light;
+
+    --bg: #eef4ff;
+    --surface: #ffffff;
+    --surface-alt: #fafaff;
+    --border: #ece6d9;
+    --border-strong: #ece0cc;
+
+    --text-primary: #1b2a49;
+    --text-secondary: #6b6580;
+    --text-muted: #666666;
+
+    --accent: #5b5fef;
+    --accent-strong: #4c53c8;
+    --accent-alt: #e0824d;
+    --auth-accent: #2b59ff;
+    --auth-accent-hover: #1847ea;
+
+    --shadow: rgba(42, 38, 64, 0.08);
+    --shadow-strong: rgba(42, 38, 64, 0.15);
+    --accent-shadow: rgba(91, 95, 239, 0.35);
+    --accent-alt-shadow: rgba(224, 130, 77, 0.35);
+    --accent-focus-ring: rgba(91, 95, 239, 0.12);
+
+    --border-soft: #d8d2ea;
+    --chip-bg: #edebfb;
+    --panel-bg: #f3f5fb;
+    --selected-bg: #f3f3ff;
+    --pill-speaking-bg: #fbebd9;
+
+    --page-gradient:
+        radial-gradient(circle at 15% 10%, rgba(91, 95, 239, 0.06), transparent 38%),
+        linear-gradient(135deg, #f3f5fb 0%, #f7efe7 55%, #f2eef9 100%);
+
+    --blob-1: rgba(91, 95, 239, 0.20);
+    --blob-2: rgba(224, 130, 77, 0.16);
+    --blob-3: rgba(120, 200, 210, 0.16);
+
+    --grid-line: rgba(42, 38, 64, 0.05);
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --bg: #0f0d1a;
+    --surface: #1b1830;
+    --surface-alt: #23203c;
+    --border: #322c52;
+    --border-strong: #3a3360;
+
+    --text-primary: #f1eefc;
+    --text-secondary: #b7b2d6;
+    --text-muted: #a39fc0;
+
+    --accent: #8b8ff8;
+    --accent-strong: #a5a8ff;
+    --accent-alt: #f0a06e;
+    --auth-accent: #7c93ff;
+    --auth-accent-hover: #93a7ff;
+
+    --shadow: rgba(0, 0, 0, 0.45);
+    --shadow-strong: rgba(0, 0, 0, 0.6);
+    --accent-shadow: rgba(139, 143, 248, 0.45);
+    --accent-alt-shadow: rgba(240, 160, 110, 0.4);
+    --accent-focus-ring: rgba(139, 143, 248, 0.22);
+
+    --border-soft: #423a68;
+    --chip-bg: #2a2550;
+    --panel-bg: #201c34;
+    --selected-bg: #262048;
+    --pill-speaking-bg: #3a2a18;
+
+    --page-gradient:
+        radial-gradient(circle at 15% 10%, rgba(139, 143, 248, 0.10), transparent 38%),
+        linear-gradient(135deg, #17142a 0%, #1c1730 55%, #14111f 100%);
+
+    --blob-1: rgba(139, 143, 248, 0.22);
+    --blob-2: rgba(240, 160, 110, 0.14);
+    --blob-3: rgba(90, 200, 220, 0.14);
+
+    --grid-line: rgba(255, 255, 255, 0.045);
+}
+
+* {
+    transition: background-color .25s ease, border-color .25s ease, color .25s ease;
+}
+
+html {
+    background: var(--bg);
+}
+
+/* ============================================================
+   Ambient background animation - three large, blurred, slowly
+   drifting gradient blobs fixed behind every page. Pure CSS, no
+   markup needed, so it applies uniformly to Home and the auth
+   pages alike. Disabled for anyone who asked for less motion.
+   ============================================================ */
+body {
+    position: relative;
+    background-color: var(--bg);
+    background-image:
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 42px 42px;
+    overflow-x: hidden;
+}
+
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    filter: blur(60px);
+    will-change: transform;
+}
+
+body::before {
+    background-image:
+        radial-gradient(38vw 38vw at 15% 20%, var(--blob-1), transparent 70%),
+        radial-gradient(32vw 32vw at 85% 75%, var(--blob-2), transparent 70%);
+    animation: bgDrift1 26s ease-in-out infinite alternate;
+}
+
+body::after {
+    background-image:
+        radial-gradient(30vw 30vw at 80% 15%, var(--blob-3), transparent 70%),
+        radial-gradient(26vw 26vw at 20% 85%, var(--blob-1), transparent 70%);
+    animation: bgDrift2 32s ease-in-out infinite alternate;
+}
+
+@keyframes bgDrift1 {
+    0% { transform: translate(-2%, -2%) scale(1); }
+    100% { transform: translate(4%, 3%) scale(1.08); }
+}
+
+@keyframes bgDrift2 {
+    0% { transform: translate(3%, 2%) scale(1.05); }
+    100% { transform: translate(-3%, -4%) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body::before, body::after { animation: none; }
+    * { transition: none !important; }
+}
+
+/* ============================================================
+   Theme toggle switch - a sun/moon pill, reused on every page.
+   ============================================================ */
+.theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    padding: 0;
+    width: auto;
+    margin: 0;
+    cursor: pointer;
+    border-radius: 999px;
+}
+
+.theme-toggle:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 999px;
+}
+
+.theme-toggle-track {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    width: 56px;
+    height: 30px;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--surface-alt);
+    border: 1.5px solid var(--border-strong);
+    box-shadow: inset 0 1px 3px var(--shadow);
+    transition: background .25s ease, border-color .25s ease;
+}
+
+.theme-toggle-icon {
+    position: relative;
+    z-index: 1;
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    line-height: 1;
+    opacity: .55;
+}
+
+.theme-toggle-thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 2px 6px var(--shadow-strong);
+    transition: transform .25s cubic-bezier(.4,0,.2,1), background .25s ease;
+}
+
+[data-theme="dark"] .theme-toggle-thumb {
+    transform: translateX(26px);
+}
